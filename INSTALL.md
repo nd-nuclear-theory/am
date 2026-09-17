@@ -48,38 +48,40 @@ submodule.
 
 # 1. Installation as python module
 
-For use as a Python module, the basic idea is to install using distutils/pip
-(but please first see below for notes on setting environment variables):
+For use as a Python module, the *basic* idea is to install using distutils/pip (
+please first see below for notes on setting environment variables).  However,
+this module is, in part, a wrapper for C++ code.  Therefore, as part of the
+installation process, some C++ code must be complied, so the compiler
+environment must be correct.  Moreover, this C++ code relies upon the GSL
+library, so the GSL library must be available.
+
+If you are on an HPC cluster, first load the appropriate modules for whatever compiler environment you wish to
+use, before you try to install.
+
+Then, if GSL is already installed, in your compiler's library search path (e.g.,
+in `/usr/local`), you can simply use:
 
    ~~~~~~~~~~~~~~~~
    % python3 -m pip install --user .
    ~~~~~~~~~~~~~~~~
 
-This module is, in part, a wrapper for C++ code.  Therefore, as part of the
-installation process, some C++ code must be complied.  Moreover, this C++ code
-relies upon the GSL library, so the GSL library must be available.
-
-If you are on an HPC cluster, make sure you have loaded the appropriate modules
-for whatever compiler you wish to use, before you try to install.
-
-If GSL is already installed in the compiler's search path, e.g., in
-`/usr/local`, then you should be set.  Otherwise, compilation will fail, with an
-error such as `fatal error: gsl/gsl_sf_coupling.h: No such file or directory`.
-If you are on an HPC cluster, you may need to load an appropriate module for
-GSL.  This module will typically set an environment variable (`GSL_DIR`,
-`GSL_ROOT_DIR`, or something similar), to point to the location of the GSL
-installation.  Then you will need to set `CFLAGS` and/or `LDFLAGS` so that
-distutils/pip and the C++ compiler can find GSL, wherever it happens to be
-installed, e.g.:
-
-   ~~~~~~~~~~~~~~~~
-   % env CFLAGS="-I$GSL_DIR/include -L$GSL_DIR/lib" pip install -v --user .
-   ~~~~~~~~~~~~~~~~
-
-or
+However, if the compiler cannot find GSL, compilation will fail, with an error
+such as `fatal error: gsl/gsl_sf_coupling.h: No such file or directory`.  If you
+are on an HPC cluster, you may need to load an appropriate module for GSL.  This
+module will typically set an environment variable (`GSL_DIR`, `GSL_ROOT_DIR`, or
+something similar), to point to the location of the GSL installation.  Check to
+see which environment variable name the module uses.  Then you will need to set
+`CFLAGS` and/or `LDFLAGS` so that distutils/pip and the C++ compiler can find
+GSL, wherever it happens to be installed.  For example, at NERSC:
 
    ~~~~~~~~~~~~~~~~
    % env CFLAGS="-I$GSL_ROOT_DIR/include -L$GSL_ROOT_DIR/lib" pip install -v --user .
+   ~~~~~~~~~~~~~~~~
+   
+Or, under some other typical module configurations:
+
+   ~~~~~~~~~~~~~~~~
+   % env CFLAGS="-I$GSL_DIR/include -L$GSL_DIR/lib" pip install -v --user .
    ~~~~~~~~~~~~~~~~
 
 If installation was successful, you should then be able to import the `am`
